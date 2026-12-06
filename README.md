@@ -3,7 +3,7 @@
 [![CI](https://github.com/mikumimiestu/lyra-ai-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/mikumimiestu/lyra-ai-cli/actions/workflows/ci.yml)
 
 ```text
-  [kepala kucing Nexara, pixel art]    Lyra CLI  v2.12.20
+  [kepala kucing Nexara, pixel art]    Lyra CLI  v2.12.21
                                Mau ngerjain apa hari ini?
                                Orpheus 6 · medium · ~/projects/amagi-cli
                                / perintah · @ file · /help
@@ -29,6 +29,12 @@
 - **Kuota token per tier:** jendela 5 jam (dimulai saat pesan pertama, lalu menunggu sampai genap 5 jam kalau habis) dan batas mingguan. Free 50K, Student 100K, Pro 300K, Plus 600K, Ultra 1,2M, Ultimate 2,5M token per 5 jam; batas mingguannya 9x angka itu. Semua tier bisa memakai semua model yang ada di CLI.
 - **Perintah baru:** `/login`, `/logout`, dan `/kuota` (sisa token dan waktu reset). `/status` menampilkan cara masuk yang aktif.
 - **Kelola perangkat:** buka halaman `/cli-login` di akun AstByte untuk melihat kuota, daftar perangkat, dan mencabut akses.
+
+### Baru di v2.12.21 — Lyra Luma 6.5
+
+- **Lyra Luma 6.5** menggantikan nama Lyra Luma 6.1 di pilihan model (`/model`), bilah status, dan dokumentasi. Modelnya sama dan id-nya tetap `lyra-luma-6-1`, jadi pilihan yang sudah tersimpan tidak berubah.
+- Nama lama `lyra-luma-6.1` tetap diterima, ditambah `lyra-luma-6.5` dan `lyra-luma-6-5` sebagai alias.
+- Situs Amagi CLI memakai logo baru Amagi (gerbang) dan daftar perintah serta model yang diperbarui.
 
 ### Baru di v2.12.20 — Buat gambar dengan Lyra Image 5 Flash
 
@@ -325,7 +331,7 @@ Amagi CLI adalah klien chat AI berbasis terminal yang modern dan interaktif untu
     *   `Lyra Orpheus 6` - Model penalaran canggih & kreasi kode tingkat tinggi.
     *   `Lyra Eurydice 6` - Model penalaran mendalam dengan tingkat presisi tinggi.
     *   `Lyra Luma 4 mini` - Ringkas dan hemat untuk pekerjaan sehari-hari.
-    *   `Lyra Luma 6.1 (instant)` - Tercepat & responsif untuk tugas instan sehari-hari.
+    *   `Lyra Luma 6.5 (instant)` - Tercepat & responsif untuk tugas instan sehari-hari.
     *   `Lyra Luma Flash` - Super cepat tanpa penalaran, cocok untuk pertanyaan singkat.
 *   **Pengaturan Tingkat Penalaran (Reasoning Effort):** Pilihan penalaran `Cepat (Low effort)` atau `Sedang (Medium effort)` via `/reasoning` atau `/model`.
 *   **Auto-Update Otomatis:** Deteksi versi baru dari GitHub di latar belakang dan opsi perbarui aplikasi langsung dengan perintah `/update`.
@@ -381,7 +387,7 @@ pip install git+https://github.com/mikumimiestu/lyra-ai-cli.git
 | `/mode [ask\|edit\|all]` | Atur persetujuan otomatis (Shift+Tab juga berganti mode) |
 | `/restart` | Mulai ulang Lyra, misalnya setelah `/update` |
 | `/todos` | Lihat daftar tugas yang sedang dikerjakan Lyra |
-| `/model` | Buka pilihan model AI (Orpheus 6, Eurydice 6, Luma 4 mini, Luma 6.1, Luma Flash) |
+| `/model` | Buka pilihan model AI (Orpheus 6, Eurydice 6, Luma 4 mini, Luma 6.5, Luma Flash) |
 | `/reasoning` | Atur tingkat penalaran (`cepat` / `sedang`) |
 | `/memory` | Kelola memori jangka panjang (`~/.amagi_memory.md`) |
 | `/time` | Lihat tanggal, waktu, dan timezone laptop pengguna |
@@ -415,7 +421,7 @@ Amagi CLI is a modern, interactive terminal chat client for **AstByte Lyra**. It
     *   `Lyra Orpheus 6` - Advanced reasoning & high-level code creation.
     *   `Lyra Eurydice 6` - Deep reasoning with high precision.
     *   `Lyra Luma 4 mini` - Compact and economical for everyday work.
-    *   `Lyra Luma 6.1 (instant)` - Ultra-fast & responsive for daily tasks.
+    *   `Lyra Luma 6.5 (instant)` - Ultra-fast & responsive for daily tasks.
     *   `Lyra Luma Flash` - Very fast, no reasoning, ideal for quick questions.
 *   **Reasoning Effort Controls:** Switch reasoning speed between `Fast (Low effort)` and `Medium (Medium effort)` via `/reasoning` or `/model`.
 *   **Precision Grid Table Renderer:** Automatically parses Markdown tables from AI responses into crisp Unicode Box Grid tables (`┌───┬───┐`, `├───┼───┤`, `└───┴───┘`).

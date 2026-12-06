@@ -64,7 +64,7 @@ API_URL = "https://authx.astbyte.com/v1/chat/completions"
 MODELS = [
     {
         "id":                 "lyra-luma-6-1",
-        "name":               "Lyra Luma 6.1",
+        "name":               "Lyra Luma 6.5",
         "supports_reasoning": True,
     },
     {
@@ -96,6 +96,8 @@ LEGACY_MODEL_IDS = {
     "lyra-luma-5.5":   "lyra-luma-6-1",
     "mimo-v2.5":       "lyra-luma-6-1",
     "lyra-luma-6.1":   "lyra-luma-6-1",   # alias accepted by the backend; keep one canonical spelling
+    "lyra-luma-6.5":   "lyra-luma-6-1",
+    "lyra-luma-6-5":   "lyra-luma-6-1",
     "lyra-nebula-4":   "lyra-luma-4-mini",
 }
 
