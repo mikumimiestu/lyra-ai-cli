@@ -191,13 +191,15 @@ class ConsoleTests(unittest.TestCase):
             self.assertEqual(editor.read(), 'hello')
 
     def test_sprite_data_is_well_formed(self):
-        self.assertEqual(len(styling.PET_SPRITE), 20)                       # head only: ears, face, nothing below
-        self.assertEqual(styling.PET_ROWS, 10)
-        self.assertEqual(len(set(styling.PET_SPRITE[-1]) - {'.'}) > 0, True)  # the chin outline is inside the canvas
-        self.assertEqual({len(row) for row in styling.PET_SPRITE}, {27})
+        self.assertEqual(len(styling.PET_SPRITE), 24)                       # the Amagi gate logo
+        self.assertEqual(styling.PET_ROWS, 12)
+        self.assertTrue(set(styling.PET_SPRITE[0]) - {'.'})                 # the top of the arch is inside the canvas
+        self.assertTrue(set(styling.PET_SPRITE[-1]) - {'.'})                # and so are its feet
+        self.assertEqual({len(row) for row in styling.PET_SPRITE}, {23})
         used = {ch for row in styling.PET_SPRITE for ch in row} - {'.'}
+        self.assertEqual(used, {'b', 'p'})                                 # blue arch, purple dot
         self.assertTrue(used <= set(styling.PET_PALETTE), used - set(styling.PET_PALETTE))
-        for row in styling.PET_SPRITE:                                     # the face sits on the centre column
+        for row in styling.PET_SPRITE:                                     # the logo is symmetric
             self.assertEqual(row, row[::-1], row)
 
     def test_xterm256_mapping_is_close_to_the_requested_colour(self):

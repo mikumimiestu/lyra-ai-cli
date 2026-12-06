@@ -3,7 +3,7 @@
 [![CI](https://github.com/mikumimiestu/lyra-ai-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/mikumimiestu/lyra-ai-cli/actions/workflows/ci.yml)
 
 ```text
-  [kepala kucing Nexara, pixel art]    Lyra CLI  v2.12.21
+  [logo Amagi, pixel art]    Lyra CLI  v2.12.22
                                Mau ngerjain apa hari ini?
                                Orpheus 6 · medium · ~/projects/amagi-cli
                                / perintah · @ file · /help
@@ -29,6 +29,10 @@
 - **Kuota token per tier:** jendela 5 jam (dimulai saat pesan pertama, lalu menunggu sampai genap 5 jam kalau habis) dan batas mingguan. Free 50K, Student 100K, Pro 300K, Plus 600K, Ultra 1,2M, Ultimate 2,5M token per 5 jam; batas mingguannya 9x angka itu. Semua tier bisa memakai semua model yang ada di CLI.
 - **Perintah baru:** `/login`, `/logout`, dan `/kuota` (sisa token dan waktu reset). `/status` menampilkan cara masuk yang aktif.
 - **Kelola perangkat:** buka halaman `/cli-login` di akun AstByte untuk melihat kuota, daftar perangkat, dan mencabut akses.
+
+### Baru di v2.12.22 — Logo Amagi di header
+
+- **Logo baru di header:** kepala kucing diganti dengan logo Amagi (lengkungan gerbang biru dengan titik ungu) yang digambar dengan karakter blok, di sebelah teks sambutan. Logo ini 12 baris tinggi, jadi header bergambar tampil di terminal setinggi minimal 24 baris dan selebar 66 kolom dengan warna dan unicode; selain itu header berupa teks biasa seperti sebelumnya.
 
 ### Baru di v2.12.21 — Lyra Luma 6.5
 

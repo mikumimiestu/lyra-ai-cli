@@ -176,46 +176,45 @@ if not sys.stdout.isatty() or 'NO_COLOR' in os.environ or os.environ.get('TERM')
                   'ITALIC_OFF', 'UNDERLINE', 'STRIKE', 'COLOR_USER', 'COLOR_LYRA', 'COLOR_BORDER', 'COLOR_DIM', 'COLOR_TITLE', 'COLOR_ACCENT'):
         globals()[_name] = ''
 
-# ─── Mascot ───────────────────────────────────────────────────────────────────
-# Nexara's pet (head only), drawn as pixel art: 27 columns x 20 pixel rows, two pixel rows per terminal row
-# (half-block characters). Letters index PET_PALETTE; "." is transparent so the terminal's own
-# background shows through.
+# ─── Logo ─────────────────────────────────────────────────────────────────────
+# The Amagi gate logo (a blue arch with a purple dot, same shapes as website/public/favicon.svg), drawn as pixel
+# art: 23 columns x 24 pixel rows, two pixel rows per terminal row (half-block characters). Letters index
+# PET_PALETTE; "." is transparent so the terminal's own background shows through. (The names PET_* are kept
+# from the mascot that used to sit here.)
 PET_PALETTE = {
-    'i': (38, 44, 82),
-    'w': (252, 252, 255),
-    's': (214, 221, 243),
-    'b': (36, 104, 240),
-    'l': (120, 176, 255),
-    'k': (30, 31, 42),
-    'p': (255, 176, 190),
-    'r': (232, 84, 104),
+    'b': (59, 111, 232),
+    'p': (167, 123, 240),
 }
 PET_SPRITE = [
-    '.....i...............i.....',
-    '....iwi.............iwi....',
-    '....iwbii.........iibwi....',
-    '....iwbbwiiiiiiiiiwbbwi....',
-    '...iwwbbbwwwwwwwwwbbbwwi...',
-    '...iwbbwwwwwwwwwwwwwbbwi...',
-    '...iwwwwwwwwwwwwwwwwwwwi...',
-    '...iwwwwwwwwwlwwwwwwwwwi...',
-    '..iwwwwwwwwwlwlwwwwwwwwwi..',
-    '.iwwwwwwwwwwwwwwwwwwwwwwwi.',
-    '.iwwwwwwwiiwwwwwiiwwwwwwwi.',
-    '.iwwwwwwiwwiwwwiwwiwwwwwwi.',
-    '.iwwwwwwwwwwwwwwwwwwwwwwwi.',
-    '.iwwwppwwwwiiiiiwwwwppwwwi.',
-    '..iwwwwwwwwirrriwwwwwwwwi..',
-    '...iwwwwwwwwiiiwwwwwwwwi...',
-    '....iwwwwwwwwwwwwwwwwwi....',
-    '.....iisssssssssssssii.....',
-    '.......iiwwwwwwwwwii.......',
-    '.........iiiiiiiii.........',
+    '........bbbbbbb........',
+    '......bbbbbbbbbbb......',
+    '.....bbbbbbbbbbbbb.....',
+    '...bbbbbbbbbbbbbbbbb...',
+    '...bbbbbb.....bbbbbb...',
+    '..bbbbb.........bbbbb..',
+    '.bbbbb...........bbbbb.',
+    '.bbbbb...........bbbbb.',
+    '.bbbb.............bbbb.',
+    '.bbbb.............bbbb.',
+    '.bbbb.............bbbb.',
+    'bbbbb.............bbbbb',
+    'bbbbb.............bbbbb',
+    'bbbbb.....ppp.....bbbbb',
+    'bbbbb....ppppp....bbbbb',
+    'bbbbb....ppppp....bbbbb',
+    'bbbbb....ppppp....bbbbb',
+    'bbbbb.....ppp.....bbbbb',
+    'bbbbb.............bbbbb',
+    'bbbbb.............bbbbb',
+    'bbbbb.............bbbbb',
+    'bbbbb.............bbbbb',
+    '.bbbb.............bbbb.',
+    '.bbb...............bbb.',
 ]
 PET_COLS = len(PET_SPRITE[0])
 PET_ROWS = len(PET_SPRITE) // 2
 MASCOT_MIN_COLS = 66        # sprite + gap + enough room for the text beside it
-MASCOT_MIN_ROWS = 20
+MASCOT_MIN_ROWS = 24        # the logo is 12 rows tall; leave room for the prompt below it
 
 
 def color_depth():
@@ -264,7 +263,7 @@ def _pet_color(rgb, foreground, depth):
 
 
 def pet_art(depth=None):
-    """The pet as PET_ROWS terminal rows, each exactly PET_COLS cells wide.
+    """The logo as PET_ROWS terminal rows, each exactly PET_COLS cells wide.
 
     Colour codes are only written when they change from the previous cell, which keeps a row to a few
     hundred bytes instead of repeating the same escape for every cell.
@@ -304,7 +303,7 @@ def terminal_rows():
 
 
 def mascot_fits():
-    """The pet needs colour, unicode block characters and enough room; otherwise the header is text only."""
+    """The logo needs colour, unicode block characters and enough room; otherwise the header is text only."""
     return (color_depth() > 0 and unicode_terminal() and get_terminal_width() >= MASCOT_MIN_COLS
             and terminal_rows() >= MASCOT_MIN_ROWS)
 
@@ -775,7 +774,7 @@ def render_markdown_table(table_lines, max_width=None):
 # ─── Full-Page Header & Footer Helpers ─────────────────────────────────────────
 
 def render_header(model_name, reasoning_effort, active_cwd, supports_reasoning=True):
-    """Welcome header: Nexara's pet beside four lines of context, or the same four lines as plain text."""
+    """Welcome header: the Amagi logo beside four lines of context, or the same four lines as plain text."""
     from config import VERSION
     sep = ui_symbol('·', '/')
     model = model_name[len('Lyra '):] if model_name.startswith('Lyra ') else model_name

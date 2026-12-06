@@ -55,24 +55,23 @@ class WindowsColourTests(unittest.TestCase):
 
 
 class HeadOnlySpriteTests(unittest.TestCase):
-    def test_the_sprite_is_ten_rows_tall_with_ears_and_a_face(self):
+    def test_the_logo_is_twelve_rows_tall_with_an_arch_and_a_dot(self):
         rows = styling.pet_art(24)
-        self.assertEqual(len(rows), 10)
-        top = styling.strip_ansi(rows[0]).strip()
-        self.assertTrue(top)                                                 # the ear tips are not cropped away
+        self.assertEqual(len(rows), 12)
+        self.assertTrue(styling.strip_ansi(rows[0]).strip())                 # the top of the arch is not cropped away
         self.assertEqual({styling.str_width(r) for r in rows}, {styling.PET_COLS})
         used = {ch for row in styling.PET_SPRITE for ch in row}
-        self.assertNotIn('k', used)                                          # no black collar: the body is gone
-        self.assertIn('p', used)                                             # blush
-        self.assertIn('r', used)                                             # mouth
+        self.assertIn('b', used)                                             # blue arch
+        self.assertIn('p', used)                                             # purple dot
+        self.assertNotIn('r', used)                                          # the old cat's mouth is gone
 
-    def test_the_header_is_shorter_than_before(self):
+    def test_the_header_is_as_tall_as_the_logo(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), patch.object(styling, 'color_depth', return_value=24), patch.object(styling, 'get_terminal_width', return_value=100), \
-             patch.object(styling, 'terminal_rows', return_value=20), patch.object(styling, 'unicode_terminal', return_value=True):
+             patch.object(styling, 'terminal_rows', return_value=24), patch.object(styling, 'unicode_terminal', return_value=True):
             styling.render_header('Lyra Orpheus 6', 'medium', '/work')
         lines = [l for l in styling.strip_ansi(out.getvalue()).splitlines() if l.strip()]
-        self.assertEqual(len(lines), 10)
+        self.assertEqual(len(lines), 12)
 
 
 class PlainInputFallbackTests(unittest.TestCase):
