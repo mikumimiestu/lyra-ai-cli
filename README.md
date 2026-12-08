@@ -30,6 +30,11 @@
 - **Perintah baru:** `/login`, `/logout`, dan `/kuota` (sisa token dan waktu reset). `/status` menampilkan cara masuk yang aktif.
 - **Kelola perangkat:** buka halaman `/cli-login` di akun AstByte untuk melihat kuota, daftar perangkat, dan mencabut akses.
 
+### Baru di v2.12.23 — Lyra Persephone 6.2 dan Lyra Hades 6.2
+
+- **Dua model baru di `/model`:** `Lyra Persephone 6.2` (paket Plus ke atas) dan `Lyra Hades 6.2` (paket Ultra ke atas), sama seperti di aplikasi chat. Keduanya mendukung tingkat penalaran Cepat dan Sedang.
+- Model ditambahkan di urutan paling akhir, jadi pilihan model yang sudah tersimpan tidak bergeser dan model bawaan tetap Orpheus 6.
+
 ### Baru di v2.12.22 — Logo Amagi di header
 
 - **Logo baru di header:** kepala kucing diganti dengan logo Amagi (lengkungan gerbang biru dengan titik ungu) yang digambar dengan karakter blok, di sebelah teks sambutan. Logo ini 12 baris tinggi, jadi header bergambar tampil di terminal setinggi minimal 24 baris dan selebar 66 kolom dengan warna dan unicode; selain itu header berupa teks biasa seperti sebelumnya.
@@ -337,6 +342,8 @@ Amagi CLI adalah klien chat AI berbasis terminal yang modern dan interaktif untu
     *   `Lyra Luma 4 mini` - Ringkas dan hemat untuk pekerjaan sehari-hari.
     *   `Lyra Luma 6.5 (instant)` - Tercepat & responsif untuk tugas instan sehari-hari.
     *   `Lyra Luma Flash` - Super cepat tanpa penalaran, cocok untuk pertanyaan singkat.
+    *   `Lyra Persephone 6.2` - Penalaran kuat untuk analisis dan penulisan (Plus ke atas).
+    *   `Lyra Hades 6.2` - Model teratas untuk pekerjaan paling berat (Ultra ke atas).
 *   **Pengaturan Tingkat Penalaran (Reasoning Effort):** Pilihan penalaran `Cepat (Low effort)` atau `Sedang (Medium effort)` via `/reasoning` atau `/model`.
 *   **Auto-Update Otomatis:** Deteksi versi baru dari GitHub di latar belakang dan opsi perbarui aplikasi langsung dengan perintah `/update`.
 *   **Render Tabel Grid Presisi:** Otomatis mengubah tabel Markdown dari respons AI menjadi tabel Unicode Box Grid (`┌───┬───┐`, `├───┼───┤`, `└───┴───┘`) yang rapi dan terukur.
@@ -391,7 +398,7 @@ pip install git+https://github.com/mikumimiestu/lyra-ai-cli.git
 | `/mode [ask\|edit\|all]` | Atur persetujuan otomatis (Shift+Tab juga berganti mode) |
 | `/restart` | Mulai ulang Lyra, misalnya setelah `/update` |
 | `/todos` | Lihat daftar tugas yang sedang dikerjakan Lyra |
-| `/model` | Buka pilihan model AI (Orpheus 6, Eurydice 6, Luma 4 mini, Luma 6.5, Luma Flash) |
+| `/model` | Buka pilihan model AI (Orpheus 6, Eurydice 6, Luma 4 mini, Luma 6.5, Luma Flash, Persephone 6.2, Hades 6.2) |
 | `/reasoning` | Atur tingkat penalaran (`cepat` / `sedang`) |
 | `/memory` | Kelola memori jangka panjang (`~/.amagi_memory.md`) |
 | `/time` | Lihat tanggal, waktu, dan timezone laptop pengguna |
@@ -427,6 +434,8 @@ Amagi CLI is a modern, interactive terminal chat client for **AstByte Lyra**. It
     *   `Lyra Luma 4 mini` - Compact and economical for everyday work.
     *   `Lyra Luma 6.5 (instant)` - Ultra-fast & responsive for daily tasks.
     *   `Lyra Luma Flash` - Very fast, no reasoning, ideal for quick questions.
+    *   `Lyra Persephone 6.2` - Strong reasoning for analysis and writing (Plus and above).
+    *   `Lyra Hades 6.2` - Top model for the heaviest work (Ultra and above).
 *   **Reasoning Effort Controls:** Switch reasoning speed between `Fast (Low effort)` and `Medium (Medium effort)` via `/reasoning` or `/model`.
 *   **Precision Grid Table Renderer:** Automatically parses Markdown tables from AI responses into crisp Unicode Box Grid tables (`┌───┬───┐`, `├───┼───┤`, `└───┴───┘`).
 *   **Clean Multi-line Execution Dialogs:** Indented, syntax-highlighted execution approval boxes for multi-line scripts and commands.

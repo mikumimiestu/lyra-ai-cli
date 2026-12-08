@@ -205,9 +205,10 @@ class ModelListTests(unittest.TestCase):
         self.assertEqual([(m['name'], m['id']) for m in app.MODELS], [
             ('Lyra Luma 6.5', 'lyra-luma-6-1'), ('Lyra Luma 4 mini', 'lyra-luma-4-mini'),
             ('Lyra Orpheus 6', 'lyra-orpheus-6'), ('Lyra Eurydice 6', 'lyra-eurydice-6'),
-            ('Lyra Luma Flash', 'lyra-luma-flash')])
+            ('Lyra Luma Flash', 'lyra-luma-flash'), ('Lyra Persephone 6.2', 'lyra-persephone'),
+            ('Lyra Hades 6.2', 'lyra-hades')])
         self.assertEqual(app.MODELS[app.DEFAULT_MODEL_INDEX]['id'], 'lyra-orpheus-6')
-        self.assertEqual([m['supports_reasoning'] for m in app.MODELS], [True, False, True, True, False])
+        self.assertEqual([m['supports_reasoning'] for m in app.MODELS], [True, False, True, True, False, True, True])
 
     def test_legacy_ids_are_redirected(self):
         for old, new in [('lyra-luma-5.5', 'lyra-luma-6-1'), ('mimo-v2.5', 'lyra-luma-6-1'),

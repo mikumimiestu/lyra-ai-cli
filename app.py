@@ -87,6 +87,16 @@ MODELS = [
         "name":               "Lyra Luma Flash",
         "supports_reasoning": False,
     },
+    {
+        "id":                 "lyra-persephone",
+        "name":               "Lyra Persephone 6.2",
+        "supports_reasoning": True,
+    },
+    {
+        "id":                 "lyra-hades",
+        "name":               "Lyra Hades 6.2",
+        "supports_reasoning": True,
+    },
 ]
 
 DEFAULT_MODEL_INDEX = 2   # Lyra Orpheus 6
