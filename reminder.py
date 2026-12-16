@@ -173,15 +173,35 @@ def cancel_reminder(reminder_id: str) -> bool:
         save_reminders(reminders)
     return updated
 
+def _pid_alive(pid: int) -> bool:
+    """Apakah proses dengan PID ini masih hidup, tanpa mengirim apa pun ke proses itu."""
+    if pid <= 0:
+        return False
+    if sys.platform != "win32":
+        os.kill(pid, 0)
+        return True
+    # Di Windows os.kill(pid, 0) berarti mengirim Ctrl+C (signal 0), bukan sekadar mengecek: tanya lewat WinAPI.
+    import ctypes
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.OpenProcess.restype = ctypes.c_void_p
+    handle = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not handle:
+        return ctypes.get_last_error() == 5  # akses ditolak = prosesnya ada
+    try:
+        code = ctypes.c_ulong()
+        ok = kernel32.GetExitCodeProcess(ctypes.c_void_p(handle), ctypes.byref(code))
+        return bool(ok) and code.value == 259  # STILL_ACTIVE
+    finally:
+        kernel32.CloseHandle(ctypes.c_void_p(handle))
+
 def is_daemon_running() -> bool:
     """Mengecek apakah background daemon pengingat sedang aktif."""
     if os.path.exists(DAEMON_PID_PATH):
         try:
             with open(DAEMON_PID_PATH, "r") as f:
                 pid = int(f.read().strip())
-            os.kill(pid, 0)
-            return True
-        except (OSError, ValueError):
+            return _pid_alive(pid)
+        except (OSError, ValueError, OverflowError, SystemError):
             pass
     return False
 

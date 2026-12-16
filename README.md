@@ -30,6 +30,11 @@
 - **Perintah baru:** `/login`, `/logout`, dan `/kuota` (sisa token dan waktu reset). `/status` menampilkan cara masuk yang aktif.
 - **Kelola perangkat:** buka halaman `/cli-login` di akun AstByte untuk melihat kuota, daftar perangkat, dan mencabut akses.
 
+### Baru di v2.12.25 — Perbaikan startup di Windows
+
+- **`amagi` tidak lagi mati dengan `WinError 87` di Windows.** Pengecekan daemon pengingat memakai `os.kill(pid, 0)`, yang di Windows berarti mengirim Ctrl+C. Sekarang pengecekannya lewat WinAPI tanpa mengirim apa pun ke proses.
+- Sudah terlanjur kena error ini: hapus `%USERPROFILE%\.amagi_daemon.pid`, jalankan `amagi`, lalu `/update`.
+
 ### Baru di v2.12.24 — Amagi Connect
 
 - **`amagi connect [FOLDER]`:** sambungkan komputer ini ke Amagi Code di browser (chat.astbyte.com). Setelah kamu klik "Izinkan" di dialog komputer, Amagi Code bisa membuka folder proyek, membaca dan mengubah file, menjalankan tes atau build, dan menyalakan server dev, seperti Claude Code. Setiap perintah tetap minta izinmu di halaman Code.
