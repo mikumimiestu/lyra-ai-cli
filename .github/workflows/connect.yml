@@ -1,0 +1,68 @@
+name: Amagi Connect
+
+# Membangun aplikasi desktop Amagi Connect untuk Mac (Apple Silicon dan Intel) dan Windows, lalu menaruhnya di
+# GitHub Release "connect-v<versi>". Belum ditandatangani (Apple Developer / sertifikat Windows belum ada).
+on:
+  push:
+    branches: [amagi-connect]
+    paths: ['connect.py', 'connect_app.py', 'tools.py', 'config.py', 'packaging/**', '.github/workflows/connect.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.name == 'mac-intel' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: mac-arm64, os: macos-latest }
+          - { name: mac-intel, os: macos-15-intel }
+          - { name: windows, os: windows-latest }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Pasang alat build
+        run: python -m pip install pyinstaller pystray pillow requests prompt_toolkit
+      - name: Build Mac
+        if: runner.os == 'macOS'
+        run: packaging/build_connect_mac.sh python
+      - name: Build Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --noconsole --name AmagiConnect \
+            --icon packaging/AmagiConnect.ico --add-data "connect_icon.png;." --add-data "connect_icon_mac.png;." \
+            --hidden-import pystray._win32 --distpath dist-connect --workpath build-connect connect_app.py
+          mv dist-connect/AmagiConnect.exe dist-connect/AmagiConnect-windows.exe
+      - name: Cek aplikasi bisa dimuat
+        shell: bash
+        run: python -c "import connect, connect_app; print(connect.VERSION)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: connect-${{ matrix.name }}
+          path: |
+            dist-connect/*.dmg
+            dist-connect/*.exe
+
+  release:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - name: Terbitkan ke GitHub Release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          ls -la out
+          TAG="connect-v$(cat version.txt)"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
+            --title "Amagi Connect $(cat version.txt)" --notes "Aplikasi desktop Amagi Connect untuk Amagi Code. Belum ditandatangani."
+          gh release upload "$TAG" out/* --clobber

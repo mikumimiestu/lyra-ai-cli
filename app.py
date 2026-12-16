@@ -2447,6 +2447,8 @@ Pemakaian:
   cat berkas | amagi -p "ringkas"   Sertakan isi stdin sebagai konteks
   amagi gateway [--cwd FOLDER]  Jalankan tanpa layar, dikendalikan dari Telegram (juga di Windows)
   amagi gateway status|stop|install   Cek, hentikan, atau pasang agar hidup otomatis
+  amagi connect [FOLDER]        Sambungkan komputer ini ke Amagi Code di browser (jalankan perintah, server dev)
+  amagi connect --revoke        Cabut semua izin Amagi Connect
   amagi -V, --version           Tampilkan versi
   amagi -h, --help              Tampilkan bantuan ini
 
@@ -2469,10 +2471,18 @@ PRINT_MODE_STDIN_LIMIT = 256 * 1024
 def parse_cli_args(argv):
     """Returns (options, error). Unknown options are an error so typos never open a session."""
     opts = {"version": False, "help": False, "print": None, "print_given": False, "continue": False, "daemon": False,
-            "gateway": None, "cwd": None}
+            "gateway": None, "cwd": None, "connect": False}
     i = 0
     while i < len(argv):
         arg = argv[i]
+        if arg == "connect" and i == 0:
+            opts["connect"] = True
+            rest = argv[1:]
+            if rest and rest[0] in ("--revoke", "revoke"):
+                opts["connect"] = "revoke"
+            elif rest:
+                opts["cwd"] = rest[0]
+            return opts, None
         if arg == "gateway" and i == 0:
             opts["gateway"] = ""
             rest = argv[1:]
@@ -2626,6 +2636,13 @@ def main():
         sys.exit(run_print_mode(opts["print"]))
     if opts["gateway"] is not None:
         sys.exit(gateway_command(opts["gateway"], opts["cwd"]))
+    if opts["connect"]:
+        import connect
+        if opts["connect"] == "revoke":
+            connect.revoke_all()
+            print("Semua izin Amagi Connect dicabut. Sambungkan lagi dari Amagi Code bila perlu.")
+            return
+        sys.exit(connect.serve(folder=opts["cwd"]))
 
     if live_supported():
         # The composer stays at the bottom while Lyra works; the agent loop runs in a worker thread.

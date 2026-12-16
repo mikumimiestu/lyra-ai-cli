@@ -5,7 +5,7 @@ setup(
     version="2.12.22",
     description="AstByte Lyra CLI chat client with memory, system time, background reminders, and agentic capabilities",
 
-    py_modules=["app", "styling", "spinner", "tools", "config", "memory", "reminder"],
+    py_modules=["app", "styling", "spinner", "tools", "config", "memory", "reminder", "connect"],
 
     install_requires=[
         "requests",

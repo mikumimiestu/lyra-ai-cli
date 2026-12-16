@@ -49,3 +49,7 @@ credentials.json
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+dist-connect/
+build-connect/
+*.spec
