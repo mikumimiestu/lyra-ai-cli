@@ -47,9 +47,17 @@ class ConnectSafety(unittest.TestCase):
         connect.delete_file(root, 'sub/b.txt')
         self.assertIsNone(connect.read_text(root, 'sub/b.txt'))
 
-    def test_folder_pick_not_over_relay(self):
+    def test_folder_pick_over_relay_needs_the_dialog(self):
+        picked = connect.choose_folder
+        connect.choose_folder = lambda: None
+        try:
+            self.assertEqual(connect.dispatch('/folder/pick', {}, relay=True), {'cancelled': True})
+        finally:
+            connect.choose_folder = picked
+
+    def test_relay_cannot_change_relay(self):
         with self.assertRaises(connect.Refused):
-            connect.dispatch('/folder/pick', {}, relay=True)
+            connect.dispatch('/relay/set', {}, relay=True)
 
     def test_only_amagi_origins(self):
         self.assertIn('https://chat.astbyte.com', connect.ALLOWED_ORIGINS)

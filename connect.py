@@ -450,8 +450,7 @@ def dispatch(route, body, relay=False):
         set_relay(str(body.get('api') or ''), str(body.get('token') or ''), body.get('id'))
         return {}
     if route == '/folder/pick':
-        if relay:
-            raise Refused('Memilih folder baru hanya bisa dari komputer itu sendiri.')
+        # lewat server pun dialognya muncul di komputer ini dan harus dipilih oleh orang di depannya
         path = choose_folder()
         if not path:
             return {'cancelled': True}
