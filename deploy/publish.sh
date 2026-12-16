@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 VPS="${VPS:-}"
 PORT="${PORT:-22}"
 WEBROOT="${WEBROOT:-/var/www/astbyte}"
-FILES=(app.py styling.py spinner.py tools.py config.py memory.py reminder.py setup.py install.sh install.ps1)
+FILES=(app.py styling.py spinner.py tools.py config.py memory.py reminder.py connect.py setup.py install.sh install.ps1)
 
 [ "${DRY_RUN:-0}" = "1" ] || [ -n "$VPS" ] || { echo "Isi VPS, contoh: VPS='root@alamat-vps' PORT=22 bash deploy/publish.sh" >&2; exit 1; }
 for f in "${FILES[@]}" version.txt; do [ -f "$f" ] || { echo "File tidak ada: $f" >&2; exit 1; }; done

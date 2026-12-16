@@ -30,6 +30,14 @@
 - **Perintah baru:** `/login`, `/logout`, dan `/kuota` (sisa token dan waktu reset). `/status` menampilkan cara masuk yang aktif.
 - **Kelola perangkat:** buka halaman `/cli-login` di akun AstByte untuk melihat kuota, daftar perangkat, dan mencabut akses.
 
+### Baru di v2.12.24 — Amagi Connect
+
+- **`amagi connect [FOLDER]`:** sambungkan komputer ini ke Amagi Code di browser (chat.astbyte.com). Setelah kamu klik "Izinkan" di dialog komputer, Amagi Code bisa membuka folder proyek, membaca dan mengubah file, menjalankan tes atau build, dan menyalakan server dev, seperti Claude Code. Setiap perintah tetap minta izinmu di halaman Code.
+- **Aman secara bawaan:** hanya mendengar di 127.0.0.1 dan hanya menerima situs Amagi; hanya folder yang kamu pilih yang bisa diakses; file rahasia (.env, kunci) tidak pernah dibuka.
+- **Dari HP juga bisa:** komputer yang sudah diizinkan muncul di Amagi Code di HP; perintah dijalankan di komputermu lewat server Amagi.
+- **`amagi connect --revoke`:** cabut semua izin.
+- Tidak mau memakai terminal? Unduh aplikasi desktop Amagi Connect (Mac dan Windows) dari halaman Code.
+
 ### Baru di v2.12.23 — Lyra Persephone 6.2 dan Lyra Hades 6.2
 
 - **Dua model baru di `/model`:** `Lyra Persephone 6.2` (paket Plus ke atas) dan `Lyra Hades 6.2` (paket Ultra ke atas), sama seperti di aplikasi chat. Keduanya mendukung tingkat penalaran Cepat dan Sedang.

@@ -130,7 +130,7 @@ def stub(directory, name, body):
 
 
 class InstallShDownloadTests(unittest.TestCase):
-    FILES = ['app.py', 'styling.py', 'spinner.py', 'tools.py', 'config.py', 'memory.py', 'reminder.py', 'version.txt']
+    FILES = ['app.py', 'styling.py', 'spinner.py', 'tools.py', 'config.py', 'memory.py', 'reminder.py', 'connect.py', 'version.txt']
 
     def setUp(self):
         self.bin = tempfile.mkdtemp(prefix='lyra-dl-stubs-')

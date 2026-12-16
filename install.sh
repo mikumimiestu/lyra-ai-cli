@@ -6,7 +6,7 @@ set -e
 # Configuration
 GITHUB_REPO="mikumimiestu/lyra-ai-cli"
 BASE_URL="${AMAGI_BASE_URL:-https://astbyte.my.id}"      # main download server (publishes SHA256SUMS)
-FILES=("app.py" "styling.py" "spinner.py" "tools.py" "config.py" "memory.py" "reminder.py" "version.txt")
+FILES=("app.py" "styling.py" "spinner.py" "tools.py" "config.py" "memory.py" "reminder.py" "connect.py" "version.txt")
 INSTALL_DIR="$HOME/.amagi-cli"
 
 # Colors

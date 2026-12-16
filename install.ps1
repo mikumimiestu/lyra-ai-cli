@@ -7,7 +7,7 @@ $ErrorActionPreference = "Stop"
 $GITHUB_REPO = "mikumimiestu/lyra-ai-cli"
 $BASE_URL = if ($env:AMAGI_BASE_URL) { $env:AMAGI_BASE_URL.TrimEnd("/") } else { "https://astbyte.my.id" }
 $INSTALL_DIR = "$HOME\.amagi-cli"
-$FILES = @("app.py", "styling.py", "spinner.py", "tools.py", "config.py", "memory.py", "reminder.py", "version.txt")
+$FILES = @("app.py", "styling.py", "spinner.py", "tools.py", "config.py", "memory.py", "reminder.py", "connect.py", "version.txt")
 
 Write-Host "==================================================" -ForegroundColor Magenta
 Write-Host "        Installing Amagi CLI AI Assistant          " -ForegroundColor Cyan
