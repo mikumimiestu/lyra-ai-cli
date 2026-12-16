@@ -23,9 +23,21 @@ def _resource(name):
     return os.path.join(base, name)
 
 
+INSTALLED_MAC = '/Applications/Amagi Connect.app/Contents/MacOS/Amagi Connect'
+
+
+def _temporary_location():
+    """Dibuka dari .dmg atau langsung dari Downloads: macOS menjalankannya dari salinan sementara (AppTranslocation)."""
+    path = sys.executable
+    return platform.system() == 'Darwin' and getattr(sys, 'frozen', False) and ('/AppTranslocation/' in path or path.startswith('/Volumes/'))
+
+
 def _executable():
     """Perintah untuk menyalakan aplikasi ini lagi (versi terpaket atau dari kode)."""
     if getattr(sys, 'frozen', False):
+        # salinan sementara hilang setelah komputer dinyalakan ulang: pakai yang di Applications
+        if _temporary_location() and os.path.exists(INSTALLED_MAC):
+            return [INSTALLED_MAC]
         return [sys.executable]
     return [sys.executable, os.path.abspath(__file__)]
 
@@ -83,11 +95,37 @@ def set_autostart(enabled):
                     pass
 
 
+def _fix_autostart():
+    """Autostart lama yang menunjuk ke lokasi sementara diarahkan ulang ke lokasi yang tetap."""
+    try:
+        if platform.system() == 'Darwin' and autostart_enabled():
+            with open(_plist_path()) as handle:
+                current = handle.read()
+            if '/AppTranslocation/' in current or '/Volumes/' in current:
+                set_autostart(True)
+    except Exception:
+        pass
+
+
+def _ask_to_install():
+    """Dibuka dari luar Applications dan belum terpasang: minta dipindahkan supaya bisa menyala sendiri."""
+    if _temporary_location() and not os.path.exists(INSTALLED_MAC):
+        message = ('Seret Amagi Connect ke folder Applications lalu buka dari sana, supaya bisa menyala sendiri saat '
+                   'komputer dinyalakan. Untuk sekarang Amagi Connect tetap berjalan.')
+        try:
+            subprocess.run(['osascript', '-e', f'display dialog {connect._quote_applescript(message)} with title '
+                            f'{connect._quote_applescript(APP_NAME)} buttons {{"Oke"}} default button "Oke"'], timeout=600)
+        except Exception:
+            pass
+
+
 def _first_run():
     """Pertama kali dibuka: daftarkan menyala otomatis, dan buka Amagi Code supaya langsung tersambung."""
+    _fix_autostart()
     config = connect.load_config()
     if config.get('connect_app_setup'):
         return
+    _ask_to_install()
     try:
         set_autostart(True)
     except Exception:
