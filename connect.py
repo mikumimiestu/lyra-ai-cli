@@ -308,6 +308,42 @@ def git_info(root):
         return None
 
 
+# ---------------------------------------------------------------- PATH seperti di terminal
+
+def _extra_dirs():
+    home = os.path.expanduser('~')
+    dirs = ['/opt/homebrew/bin', '/opt/homebrew/sbin', '/usr/local/bin', '/usr/local/sbin',
+            os.path.join(home, '.volta', 'bin'), os.path.join(home, '.bun', 'bin'), os.path.join(home, '.cargo', 'bin'),
+            os.path.join(home, 'go', 'bin'), os.path.join(home, '.local', 'bin'), os.path.join(home, '.deno', 'bin'),
+            os.path.join(home, 'Library', 'pnpm'), os.path.join(home, '.pyenv', 'shims')]
+    nvm = os.path.join(home, '.nvm', 'versions', 'node')
+    if os.path.isdir(nvm):
+        versions = sorted(os.listdir(nvm), key=lambda v: [int(x) if x.isdigit() else 0 for x in v.lstrip('v').split('.')], reverse=True)
+        dirs[:0] = [os.path.join(nvm, v, 'bin') for v in versions[:1]]
+    return [d for d in dirs if os.path.isdir(d)]
+
+
+def use_login_path():
+    """Aplikasi yang dibuka dari Finder atau saat login hanya mendapat PATH minimal (/usr/bin:/bin), sehingga npm,
+    node, python dari Homebrew atau nvm tidak ditemukan. PATH diambil dari shell login pengguna, seperti di terminal."""
+    if platform.system() == 'Windows':
+        return
+    parts = []
+    shell = os.environ.get('SHELL') or ('/bin/zsh' if platform.system() == 'Darwin' else '/bin/bash')
+    try:
+        out = subprocess.run([shell, '-ilc', 'printf "__AMAGI__%s__AMAGI__" "$PATH"'], capture_output=True, text=True,
+                             timeout=10, stdin=subprocess.DEVNULL).stdout
+        found = re.search(r'__AMAGI__(.*?)__AMAGI__', out, re.S)
+        if found:
+            parts = [p for p in found.group(1).split(':') if p]
+    except Exception:
+        pass
+    for path in _extra_dirs() + os.environ.get('PATH', '').split(':'):
+        if path and path not in parts:
+            parts.append(path)
+    os.environ['PATH'] = ':'.join(parts)
+
+
 # ---------------------------------------------------------------- server
 
 class Handler(BaseHTTPRequestHandler):
@@ -533,6 +569,7 @@ def serve(port=PORT, folder=None):
         print(f'  Amagi Connect sudah berjalan di komputer ini (port {port}). Buka Amagi Code di browser.')
         return 0
     server.daemon_threads = True
+    use_login_path()
     start_relay()
     print(f'\n  Amagi Connect {VERSION} aktif di {device_name()}.')
     print('  Buka Amagi Code di browser lalu pilih "Kerjakan di komputer ini".')
