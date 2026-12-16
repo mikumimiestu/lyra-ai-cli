@@ -177,6 +177,7 @@ def revoke_all():
         config, state = _state()
         state['pairs'] = {}
         state['roots'] = []
+        state.pop('relay', None)
         save_config(config)
 
 
@@ -352,7 +353,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.split('?')[0] == '/hello':
             secret = self.headers.get('X-Amagi-Secret', '')
             return self._send(200, {'ok': True, 'app': 'amagi-connect', 'version': VERSION, 'device': device_name(),
-                                    'os': platform.system(), 'paired': _paired(secret, self._origin())})
+                                    'os': platform.system(), 'paired': _paired(secret, self._origin()),
+                                    'relay': _state()[1].get('relay', {}).get('id')})
         return self._send(404, {'ok': False, 'message': 'Tidak ada.'})
 
     def do_POST(self):
@@ -391,45 +393,132 @@ class Handler(BaseHTTPRequestHandler):
             return {'ok': False, 'message': 'Tidak diizinkan di komputer.'}
         secret = secrets.token_urlsafe(32)
         _remember_pair(secret, origin, email)
+        relay = body.get('relay') or {}
+        if relay.get('token') and relay.get('api'):
+            set_relay(str(relay['api']), str(relay['token']), relay.get('id'))
         print(f'  ✓ Amagi Code tersambung{who}.')
         return {'ok': True, 'secret': secret, 'device': device_name()}
 
     def _route(self, route, body):
-        if route == '/folder/pick':
-            path = choose_folder()
-            if not path:
-                return {'cancelled': True}
-            root = os.path.realpath(path)
-            _allow_root(root)
-            print(f'  ✓ Folder dibuka: {root}')
-            return {'root': root, 'name': os.path.basename(root) or root, 'git': git_info(root)}
-        if route == '/folder/check':
-            root = _root(body.get('root'))
-            return {'root': root, 'name': os.path.basename(root) or root, 'git': git_info(root)}
+        return dispatch(route, body)
+
+
+def dispatch(route, body, relay=False):
+    """Satu permintaan dari Amagi Code, langsung (127.0.0.1) atau lewat server (relay)."""
+    if route == '/folder/recent':
+        folders = [r for r in _allowed_roots() if os.path.isdir(r)]
+        return {'folders': [{'root': r, 'name': os.path.basename(r) or r} for r in folders]}
+    if route == '/relay/set':
+        if relay:
+            raise Refused('Tidak diizinkan.')
+        set_relay(str(body.get('api') or ''), str(body.get('token') or ''), body.get('id'))
+        return {}
+    if route == '/folder/pick':
+        if relay:
+            raise Refused('Memilih folder baru hanya bisa dari komputer itu sendiri.')
+        path = choose_folder()
+        if not path:
+            return {'cancelled': True}
+        root = os.path.realpath(path)
+        _allow_root(root)
+        print(f'  ✓ Folder dibuka: {root}')
+        return {'root': root, 'name': os.path.basename(root) or root, 'git': git_info(root)}
+    if route == '/folder/check':
         root = _root(body.get('root'))
-        if route == '/fs/list':
-            return list_files(root)
-        if route == '/fs/read':
-            return {'content': read_text(root, body.get('path'))}
-        if route == '/fs/write':
-            write_text(root, body.get('path'), str(body.get('content') or ''))
-            return {}
-        if route == '/fs/delete':
-            delete_file(root, body.get('path'))
-            return {}
-        if route == '/run':
-            print(f'  ▸ {body.get("command")}')
-            return {'output': run_command(root, str(body.get('command') or ''), body.get('timeout'))}
-        if route == '/proc/start':
-            print(f'  ▸ (latar) {body.get("command")}')
-            return {'output': start_process(root, str(body.get('command') or ''), str(body.get('name') or ''))}
-        if route == '/proc/read':
-            return {'output': read_process(str(body.get('name') or ''))}
-        if route == '/proc/stop':
-            return {'output': stop_process(str(body.get('name') or ''))}
-        if route == '/git':
-            return {'git': git_info(root)}
-        raise Refused('Perintah tidak dikenal.')
+        return {'root': root, 'name': os.path.basename(root) or root, 'git': git_info(root)}
+    root = _root(body.get('root'))
+    if route == '/fs/list':
+        return list_files(root)
+    if route == '/fs/read':
+        return {'content': read_text(root, body.get('path'))}
+    if route == '/fs/write':
+        write_text(root, body.get('path'), str(body.get('content') or ''))
+        return {}
+    if route == '/fs/delete':
+        delete_file(root, body.get('path'))
+        return {}
+    if route == '/run':
+        print(f'  ▸ {body.get("command")}')
+        return {'output': run_command(root, str(body.get('command') or ''), body.get('timeout'))}
+    if route == '/proc/start':
+        print(f'  ▸ (latar) {body.get("command")}')
+        return {'output': start_process(root, str(body.get('command') or ''), str(body.get('name') or ''))}
+    if route == '/proc/read':
+        return {'output': read_process(str(body.get('name') or ''))}
+    if route == '/proc/stop':
+        return {'output': stop_process(str(body.get('name') or ''))}
+    if route == '/git':
+        return {'git': git_info(root)}
+    raise Refused('Perintah tidak dikenal.')
+
+
+# ---------------------------------------------------------------- relay lewat server
+
+RELAY_APIS = {'https://authx.astbyte.com', 'http://127.0.0.1:5000', 'http://localhost:5000'}
+_relay_thread = [None]
+
+
+def set_relay(api, token, device_id=None):
+    if api.rstrip('/') not in RELAY_APIS:
+        return
+    with _LOCK:
+        config, state = _state()
+        state['relay'] = {'api': api.rstrip('/'), 'token': token, 'id': device_id}
+        save_config(config)
+    start_relay()
+
+
+def start_relay():
+    if _relay_thread[0] and _relay_thread[0].is_alive():
+        return
+    relay = _state()[1].get('relay') or {}
+    if not relay.get('token'):
+        return
+    thread = threading.Thread(target=_relay_loop, daemon=True)
+    _relay_thread[0] = thread
+    thread.start()
+
+
+def _relay_loop():
+    import requests
+    wait = 2
+    while True:
+        relay = _state()[1].get('relay') or {}
+        if not relay.get('token'):
+            return
+        headers = {'X-Connect-Token': relay['token'], 'User-Agent': f'AmagiConnect/{VERSION}'}
+        try:
+            response = requests.post(f"{relay['api']}/api/connect/agent/next", headers=headers, json={}, timeout=40)
+            if response.status_code == 401:
+                # token dicabut dari akun: berhenti sampai diizinkan lagi
+                with _LOCK:
+                    config, state = _state()
+                    state.pop('relay', None)
+                    save_config(config)
+                return
+            job = (response.json() or {}).get('job') if response.ok else None
+            wait = 2
+        except Exception:
+            time.sleep(wait)
+            wait = min(wait * 2, 60)
+            continue
+        if not job:
+            continue
+        threading.Thread(target=_relay_job, args=(relay, headers, job), daemon=True).start()
+
+
+def _relay_job(relay, headers, job):
+    import requests
+    try:
+        result = {'ok': True, **dispatch(job.get('route', ''), job.get('body') or {}, relay=True)}
+    except Refused as error:
+        result = {'ok': False, 'message': str(error), '_http': 400}
+    except Exception as error:
+        result = {'ok': False, 'message': f'Gagal: {error}', '_http': 500}
+    try:
+        requests.post(f"{relay['api']}/api/connect/agent/reply", headers=headers, json={'id': job.get('id'), 'result': result}, timeout=30)
+    except Exception:
+        pass
 
 
 def serve(port=PORT, folder=None):
@@ -444,6 +533,7 @@ def serve(port=PORT, folder=None):
         print(f'  Amagi Connect sudah berjalan di komputer ini (port {port}). Buka Amagi Code di browser.')
         return 0
     server.daemon_threads = True
+    start_relay()
     print(f'\n  Amagi Connect {VERSION} aktif di {device_name()}.')
     print('  Buka Amagi Code di browser lalu pilih "Kerjakan di komputer ini".')
     print('  Biarkan jendela ini terbuka. Tekan Ctrl+C untuk berhenti.\n')
